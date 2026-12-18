@@ -1,6 +1,6 @@
 name: Publish to MCP Registry
 
-# Publishes server.json (io.github.warpfreight/warp-agent-mcp) to the official
+# Publishes server.json (io.github.wearewarp/warp-agent-mcp) to the official
 # MCP registry (registry.modelcontextprotocol.io). This is the registry entry
 # only — the npm package is published separately. Run it after the npm version
 # is live so the registry references a package that already exists.
@@ -19,7 +19,7 @@ jobs:
   publish-registry:
     runs-on: ubuntu-latest
     permissions:
-      id-token: write # OIDC auth to the registry for the io.github.warpfreight/* namespace — no secret needed
+      id-token: write # OIDC auth to the registry for the io.github.wearewarp/* namespace — no secret needed
       contents: read
     steps:
       - name: Checkout

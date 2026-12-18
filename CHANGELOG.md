@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.25.3
+
+The repository moved from github.com/warpfreight to github.com/wearewarp. Package links, the MCPB manifest and the MCP registry name (now io.github.wearewarp/warp-agent-mcp) point at the new home. No code changes.
+
 ## 0.25.2 - International door accessorials
 
 - `international_quote`: new `pickup_services` and `delivery_services`

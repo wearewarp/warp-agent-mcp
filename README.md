@@ -169,7 +169,7 @@ client. Same backend, command-line surface for scripting + CI.
 
 ## Contributing
 
-Issues and PRs welcome at <https://github.com/warpfreight/warp-agent-mcp>.
+Issues and PRs welcome at <https://github.com/wearewarp/warp-agent-mcp>.
 
 ## Privacy
 

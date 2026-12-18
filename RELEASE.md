@@ -28,7 +28,7 @@ npm view warp-agent-mcp version   # expect 0.16.0
 
 `.github/workflows/publish-mcp.yml` publishes `server.json` to
 registry.modelcontextprotocol.io on any `v*` tag push, authenticating via GitHub
-OIDC for the `io.github.warpfreight/*` namespace (no secret needed). It also
+OIDC for the `io.github.wearewarp/*` namespace (no secret needed). It also
 syncs the version field to the tag.
 
 ```bash
@@ -47,7 +47,7 @@ The registry has no delete; deprecation = republish the same name with
   `wearewarp.com` — DNS TXT or an HTTP well-known file (`mcp-publisher login dns`
   / `login http`; Rahul can ship the well-known file through warp-site). Publish
   a minimal server.json under that name with `status: deprecated` and the
-  description pointing at `io.github.warpfreight/warp-agent-mcp`.
+  description pointing at `io.github.wearewarp/warp-agent-mcp`.
 - **`io.github.troy-lgtm/warp-agent-mcp` (0.5.63).** GitHub-namespace entry —
   only Troy's GitHub auth can touch it: `mcp-publisher login github`, then
   publish with `status: deprecated`. Ask Troy (one command, ~2 minutes).
@@ -65,7 +65,7 @@ name refs, `book_tool_call` naming a tool that exists). Merging it before npm
 
 ## 5. Deploy warp-mcp-remote keyless discovery — after Troy's step-4 sign-off
 
-Branch `feat/keyless-discovery` in `warpfreight/warp-mcp-remote` (built, local).
+Branch `feat/keyless-discovery` in `wearewarp/warp-mcp-remote` (built, local).
 Decision brief: `docs/keyless-discovery-decision.md` in that repo. Rollback is
 env `ANON_DISCOVERY=0` (no redeploy of code, just env + redeploy). Verify with
 Troy's curl — success is a tool list from `initialize`, not a 401.

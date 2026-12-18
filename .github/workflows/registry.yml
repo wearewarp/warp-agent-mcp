@@ -1,7 +1,7 @@
 name: Publish to MCP Registry (OIDC)
 
 # Publishes server.json to registry.modelcontextprotocol.io via GitHub OIDC.
-# github-oidc authenticates the io.github.warpfreight namespace from the repo's
+# github-oidc authenticates the io.github.wearewarp namespace from the repo's
 # org ownership — no personal org membership needs to be public, no device flow.
 # Run from the Actions tab ("Run workflow").
 
@@ -41,5 +41,5 @@ jobs:
         run: |
           mcp-publisher status --status deprecated \
             --message "Superseded. Use the latest version." \
-            io.github.warpfreight/warp-agent-mcp 0.5.75 \
+            io.github.wearewarp/warp-agent-mcp 0.5.75 \
             || echo "deprecate step non-fatal (already deprecated or nothing to change)"

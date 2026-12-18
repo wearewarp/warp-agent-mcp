@@ -3,7 +3,7 @@ name: Publish to npm (Trusted Publishing)
 # Publishes warp-agent-mcp to npm via GitHub OIDC — no token, no OTP.
 # Requires a one-time "Trusted Publisher" entry on npmjs.com:
 #   Packages > warp-agent-mcp > Settings > Trusted publishing
-#   Publisher: GitHub Actions | org: warpfreight | repo: warp-agent-mcp
+#   Publisher: GitHub Actions | org: wearewarp | repo: warp-agent-mcp
 #   Workflow filename: publish.yml
 # Run it from the Actions tab ("Run workflow") or by pushing a v* tag.
 
@@ -49,7 +49,7 @@ jobs:
         run: node scripts/check-description.mjs
 
       # OIDC auth is automatic (id-token: write + the Trusted Publisher configured
-      # on npmjs.com: warpfreight/warp-agent-mcp, publish.yml, action "npm publish").
+      # on npmjs.com: wearewarp/warp-agent-mcp, publish.yml, action "npm publish").
       # Provenance is attached automatically; no token, no OTP, no --provenance.
       - name: Publish
         run: npm publish --ignore-scripts

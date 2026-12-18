@@ -1,20 +1,20 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.warpfreight/warp-agent-mcp",
+  "name": "io.github.wearewarp/warp-agent-mcp",
   "description": "Quote, book, and track LTL, FTL, cargo van, and box-truck freight via the Warp API.",
   "status": "active",
   "repository": {
-    "url": "https://github.com/warpfreight/warp-agent-mcp",
+    "url": "https://github.com/wearewarp/warp-agent-mcp",
     "source": "github"
   },
-  "version": "0.25.2",
+  "version": "0.25.3",
   "websiteUrl": "https://wearewarp.com",
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "warp-agent-mcp",
-      "version": "0.25.2",
+      "version": "0.25.3",
       "transport": {
         "type": "stdio"
       },
