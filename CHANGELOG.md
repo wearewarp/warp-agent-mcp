@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased - Shipments card shows where each load is
+
+- `list_bookings` card: the status pill shows the word the customer's tracking
+  page shows (`statusLabel` from `GET /freights/shipments`) instead of
+  "Pending" on every row, a line with the newest update (time and place) and
+  the estimated delivery ("Delayed from ..." when it slipped). Color only for
+  how a load ended (Delivered green; Canceled, Returned, Lost red) or needs
+  attention (Delivery Attempted); a load moving normally stays neutral, and
+  "Out for Delivery" is no longer green. Needs the API's D40 fields; without
+  them the card falls back as before.
+- `track` / `list_bookings` descriptions say what `statusLabel`, `lastEvent`,
+  `where` and `estimatedDelivery` mean, and that `statusInfo.lastUpdated` lags
+  carrier scans.
+- City names with stray spaces ("Dania Beach , FL") are trimmed on the card.
+
 ## 0.25.3
 
 The repository moved from github.com/warpfreight to github.com/wearewarp. Package links, the MCPB manifest and the MCP registry name (now io.github.wearewarp/warp-agent-mcp) point at the new home. No code changes.

@@ -36,7 +36,14 @@ export interface ShipmentRow {
     tracking_number: string;
     tracking_url: string;
     mode: string;
+    /** The tracking page's headline word (API `statusLabel`), else Warp's raw status. */
     status: string;
+    /** The newest thing that happened, in the page's words (API `lastEvent`): text, place, ISO time. */
+    latest_text: string;
+    latest_when: string;
+    /** The delivery date the tracking page shows (API `estimatedDelivery`), `YYYY-MM-DD` at the dropoff; and what it slipped from. */
+    est_date: string;
+    est_delayed_from: string;
     created: string;
     origin_city: string;
     origin_state: string;
