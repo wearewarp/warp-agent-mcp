@@ -2348,7 +2348,7 @@ export function registerTools(server, client, getApiKey) {
         }
     });
     // ── 6. track ───────────────────────────────────────────────
-    tool("track", "Track a shipment by ID or tracking number. Auth required.", {
+    tool("track", "Track a shipment by ID or tracking number. Auth required. statusLabel is the word the customer's tracking page shows; lastEvent is the newest update (a carrier scan, a hub, or a Warp driver event) with its time and place; where is the city the freight was last seen in; estimatedDelivery is the date the tracking page shows. statusInfo.lastUpdated is only when Warp's own status last changed and lags carrier scans, so quote lastEvent for \"latest update\".", {
         shipment_id: z.string().describe("Shipment ID or tracking number (e.g. S-12345-2616)"),
     }, { title: "Track Shipment", readOnlyHint: true }, async (params) => {
         const start = Date.now();
@@ -2432,7 +2432,7 @@ export function registerTools(server, client, getApiKey) {
         }
     });
     // ── 9. list_bookings ───────────────────────────────────────
-    const listBookingsTool = tool("list_bookings", "List recent bookings for this API key, newest first. Returns shipments across all channels and all time, including cancelled — a broader population than shipper_profile's counts (agent-API bookings over the last 180 days, excluding cancelled), so the totals can differ. Auth required. Renders an interactive shipments card (click a shipment to expand pickup/delivery, freight, and a tracking link).", {
+    const listBookingsTool = tool("list_bookings", "List recent bookings for this API key, newest first. Returns shipments across all channels and all time, including cancelled — a broader population than shipper_profile's counts (agent-API bookings over the last 180 days, excluding cancelled), so the totals can differ. Each row carries statusLabel (the tracking page's word), lastEvent (newest update, time and place) and estimatedDelivery. Auth required. Renders an interactive shipments card (click a shipment to expand pickup/delivery, freight, and a tracking link).", {
         limit: z.number().int().min(1).max(100).optional().describe("Max bookings to return (default 25, max 100)"),
     }, { title: "List Bookings", readOnlyHint: true }, async (params) => {
         const start = Date.now();

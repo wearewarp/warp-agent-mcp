@@ -82,6 +82,15 @@ function mapFreight(items) {
         };
     });
 }
+/** "On the way (Smyrna, GA)": the page's rows already name the place; a carrier scan or hub position gets it added. */
+function latestOf(e) {
+    const text = str(e.text).trim();
+    if (!text)
+        return { latest_text: "", latest_when: "" };
+    const place = [str(e.city), str(e.state)].filter(Boolean).join(", ");
+    const withPlace = place && !text.includes(str(e.city)) ? `${text} (${place})` : text;
+    return { latest_text: withPlace, latest_when: str(e.when) };
+}
 /**
  * Map the gw /freights/shipments response (or a single tracking record) into the
  * widget shape. Accepts either { data: [...] } (list) or a bare array.
@@ -108,7 +117,10 @@ export function toBookingsWidgetData(response) {
             tracking_number: str(s.trackingNumber) || str(s.shipmentNumber),
             tracking_url: trackingUrl(shipmentNumber),
             mode: str(s.shipmentType, "LTL"),
-            status: str(s.status) || str(statusInfo.status),
+            status: str(s.statusLabel) || str(s.status) || str(statusInfo.status),
+            ...latestOf(rec(s.lastEvent)),
+            est_date: str(rec(s.estimatedDelivery).date),
+            est_delayed_from: str(rec(s.estimatedDelivery).delayedFrom),
             created: str(s.createDate),
             origin_city: pickup.city,
             origin_state: pickup.state,
@@ -191,6 +203,8 @@ html, body {
 .wb-pill.bad { background: var(--bad-bg); color: var(--bad); }
 .wb-lane { font-weight: 600; font-size: 13.5px; margin-top: 4px; }
 .wb-meta { color: var(--muted); font-size: 12px; margin-top: 3px; }
+.wb-now { font-size: 12px; margin-top: 3px; }
+.wb-nw { white-space: nowrap; }
 .wb-amt { flex: 0 0 auto; text-align: right; color: var(--muted); font-size: 11.5px; white-space: nowrap; }
 
 /* Smooth open/close via the grid-rows 0fr→1fr trick (animates to auto height). */
@@ -254,7 +268,7 @@ window.__warpRenderBookings = function(data) {
   var EXTLINK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg>';
 
   function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c];}); }
-  function cityState(c,st){ var a=[]; if(c)a.push(esc(c)); if(st)a.push(esc(st)); return a.join(", "); }
+  function cityState(c,st){ var a=[]; c=String(c||"").trim(); st=String(st||"").trim(); if(c)a.push(esc(c)); if(st)a.push(esc(st)); return a.join(", "); }
   function fmtDate(s){ if(!s) return "--"; try{ return new Date(s).toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});}catch(e){return s;} }
   function fmtWin(from,to,tz){
     if(!from) return "";
@@ -268,13 +282,17 @@ window.__warpRenderBookings = function(data) {
       return out;
     } catch(e){ return from; }
   }
+  // Color only for how it ended or needs attention; a load moving normally stays neutral.
   function statusClass(s){
     s = String(s||"").toLowerCase();
     if (!s) return "";
-    if (s.indexOf("cancel")>=0 || s.indexOf("fail")>=0 || s.indexOf("exception")>=0) return "bad";
-    if (s.indexOf("deliver")>=0 || s.indexOf("complete")>=0) return "ok";
-    return "warn";
+    if (s === "delivered" || s === "complete") return "ok";
+    if (s.indexOf("cancel")>=0 || s.indexOf("fail")>=0 || s.indexOf("exception")>=0 || s.indexOf("lost")>=0 || s.indexOf("return")>=0 || s.indexOf("dispos")>=0) return "bad";
+    if (s.indexOf("attempt")>=0) return "warn";
+    return "";
   }
+  function fmtWhen(iso){ if(!iso) return ""; try{ return new Date(iso).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}); }catch(e){ return ""; } }
+  function fmtDay(ymd){ var p = String(ymd||"").split("-"); if (p.length !== 3) return ""; var d = new Date(+p[0], +p[1]-1, +p[2]); return d.toLocaleDateString("en-US",{weekday:"short",month:"short",day:"numeric"}); }
   function freightLine(items){
     if (!items || !items.length) return "Freight on file";
     var totalQty = 0, unit = "", parts = [];
@@ -304,6 +322,13 @@ window.__warpRenderBookings = function(data) {
     var sc = statusClass(s.status);
     var statusPill = '<span class="wb-pill ' + sc + '">' + esc(statusLabel) + '</span>';
     var meta = esc(s.mode) + SEP + freightLine(s.freight) + SEP + 'booked ' + fmtDate(s.created);
+    // What the tracking page says now: the newest update, and the delivery date while it's still coming. Phrases don't
+    // break inside (wb-nw), so a narrow screen wraps at the separators.
+    var nowLine = s.latest_text ? esc(s.latest_text) + (s.latest_when ? SEP + '<span class="wb-nw">' + esc(fmtWhen(s.latest_when)) + '</span>' : '') : '';
+    var ended = statusClass(s.status) === 'ok' || statusClass(s.status) === 'bad';
+    var etaLine = s.est_date && !ended
+      ? '<span class="wb-nw">Est. delivery ' + esc(fmtDay(s.est_date)) + '</span>' + (s.est_delayed_from ? SEP + '<span class="wb-nw">Delayed from ' + esc(fmtDay(s.est_delayed_from)) + '</span>' : '')
+      : '';
 
     var delay = Math.min(idx, 12) * 35;
     h += '<div class="wb-item" id="__warp_bk_item_' + idx + '" style="animation-delay:' + delay + 'ms">';
@@ -312,6 +337,8 @@ window.__warpRenderBookings = function(data) {
     h += '<div class="wb-main"><div class="wb-top"><span class="wb-num">' + esc(s.shipment_number || s.order_number) + '</span>' +
          '<span class="wb-pill mode">' + esc(s.mode) + '</span>' + statusPill + '</div>' +
          '<div class="wb-lane">' + lane + '</div>' +
+         (nowLine ? '<div class="wb-now">' + nowLine + '</div>' : '') +
+         (etaLine ? '<div class="wb-now">' + etaLine + '</div>' : '') +
          '<div class="wb-meta">' + meta + '</div></div>';
     h += '</div>'; // row
 
